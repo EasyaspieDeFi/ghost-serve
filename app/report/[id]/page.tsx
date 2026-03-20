@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PaymentPanel } from "@/components/payment-panel";
+import { ReminderButton } from "@/components/reminder-button";
+import { SiteNavbar } from "@/components/site-navbar";
+import { getService } from "@/lib/memory-store";
+import { formatUsd } from "@/lib/pricing";
+
+function deliveryStatusClass(status: string) {
+  if (status === "opened") return "status-pill status-opened";
+  if (status === "clicked") return "status-pill status-clicked";
+  if (status === "sent" || status === "delivered") return "status-pill status-sent";
+  return "status-pill";
+}
+
+function paymentStatusClass(status: string) {
+  if (status === "paid") return "status-pill status-paid";
+  if (status === "pending") return "status-pill status-pending";
+  return "status-pill status-unpaid";
+}
+
+export default function ReportPage({
+  params,
+  searchParams
+}: {
+  params: { id: string };
+  searchParams?: { checkout?: string | string[]; session_id?: string | string[] };
+}) {
+  const service = getService(params.id);
+
+  if (!service) {
+    notFound();
+  }
+
+  const reportReady = new Date(service.reportReadyAt).getTime() <= Date.now();
+  const checkoutState = typeof searchParams?.checkout === "string" ? searchParams.checkout : undefined;
+  const sessionId = typeof searchParams?.session_id === "string" ? searchParams.session_id : undefined;
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-6 py-10 sm:px-8">
+      <SiteNavbar
+        actions={
+          <>
+            <Link href="/" className="secondary-button">
+              Home
+            </Link>
+            <Link href="/dashboard" className="secondary-button">
+              Dashboard
+            </Link>
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Service Report</p>
+          <h1 className="mt-2 text-3xl">{service.caseName}</h1>
+          <p className="muted mt-2 text-base">
+            Recipient: {service.recipientName} {service.recipientEmail ? `(${service.recipientEmail})` : ""}
+          </p>
+        </div>
+      </div>
+
+      <section className="panel mt-6 rounded-2xl p-6">
+        <div className="flex flex-wrap gap-2">
+          <span className={deliveryStatusClass(service.status)}>{service.status}</span>
+          <span className={paymentStatusClass(service.paymentStatus)}>{service.paymentStatus}</span>
+          <span className="status-pill">{service.channels.join(" + ")}</span>
+          <span className="status-pill">{service.trackingEnabled ? "Tracking On" : "Tracking Off"}</span>
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Subject Line</p>
+            <p className="muted mt-1 text-sm">{service.subjectLine}</p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Billing Summary</p>
+            <p className="muted mt-1 text-sm">Email: {formatUsd(service.pricing.emailCents)}</p>
+            <p className="muted text-sm">SMS: {formatUsd(service.pricing.smsCents)}</p>
+            <p className="muted text-sm">Report: {formatUsd(service.pricing.reportCents)}</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">Total: {formatUsd(service.pricing.totalCents)}</p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+          Report ETA:{" "}
+          {new Date(service.reportReadyAt).toLocaleString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          })}
+        </div>
+
+        <div className="mt-5">
+          <PaymentPanel
+            serviceId={service.id}
+            paymentStatus={service.paymentStatus}
+            totalLabel={formatUsd(service.pricing.totalCents)}
+            checkoutState={checkoutState}
+            sessionId={sessionId}
+          />
+        </div>
+
+        <div className="mt-5">
+          <ReminderButton serviceId={service.id} disabled={!service.channels.includes("sms")} />
+        </div>
+
+        {service.trackingEnabled && (
+          <div className="mt-5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs text-slate-600">
+            Pixel URL: /api/track/pixel?id={service.id}
+            <br />
+            Click URL: {service.shortToken ? `/api/r/${service.shortToken}` : "not generated"}
+          </div>
+        )}
+
+        <div className="mt-4 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
+          {reportReady
+            ? "Report is ready for download workflow integration."
+            : "Report pending. Logs and affidavit draft are typically assembled in 5-10 minutes."}
+        </div>
+      </section>
+
+      <section className="panel mt-5 rounded-2xl p-6">
+        <h2 className="text-2xl">Event Timeline</h2>
+        <ul className="mt-4 space-y-3">
+          {service.events.map((eventItem) => (
+            <li key={eventItem.id} className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold uppercase tracking-wide text-slate-700">{eventItem.type}</span>
+                <span className="text-xs text-slate-500">
+                  {new Date(eventItem.timestamp).toLocaleString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    second: "2-digit"
+                  })}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                IP: {eventItem.ipAddress || "N/A"} | City: {eventItem.city || "N/A"} | ZIP: {eventItem.postalCode || "N/A"}
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Device: {eventItem.device || "N/A"} | OS: {eventItem.os || "N/A"} | Agent: {eventItem.userAgent || "N/A"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}
