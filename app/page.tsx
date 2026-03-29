@@ -40,7 +40,7 @@ export default function HomePage() {
       />
 
       <section className="panel mt-8 rounded-2xl p-7 sm:p-10">
-        <p className="badge inline-flex">Electronic Service Platform</p>
+        <p className="badge inline-flex">Trusted Electronic Service</p>
         <h1 className="mt-4 max-w-4xl text-4xl leading-tight sm:text-5xl">
           Reduce process-server costs with secure email and SMS service for civil matters.
         </h1>
@@ -52,9 +52,9 @@ export default function HomePage() {
           <Link href="/subpoenas/new" className="primary-button">
             Start Free - 1 Serve Included
           </Link>
-          <button className="secondary-button" type="button">
-            Watch 45-Second Demo
-          </button>
+          <Link href="/dashboard" className="secondary-button">
+            Review Active Matters
+          </Link>
         </div>
         <p className="mt-4 text-sm text-slate-600">
           Disclaimer: This platform provides supplemental proof only. Court approval remains required for electronic
@@ -113,8 +113,8 @@ export default function HomePage() {
       <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-300 py-6 text-sm text-slate-600">
         <span>© 2026 GhostServe</span>
         <div className="flex gap-4">
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
           <a href="mailto:hello@ghostserve.com">hello@ghostserve.com</a>
         </div>
       </footer>

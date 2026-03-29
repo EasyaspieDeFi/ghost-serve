@@ -19,6 +19,22 @@ function paymentStatusClass(status: string) {
   return "status-pill status-unpaid";
 }
 
+function formatEventTypeLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function formatStatusLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function formatChannelLabel(value: string) {
+  return value === "sms" ? "SMS" : "Email";
+}
+
 export default function ReportPage({
   params,
   searchParams
@@ -53,7 +69,7 @@ export default function ReportPage({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Service Report</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Proof Summary</p>
           <h1 className="mt-2 text-3xl">{service.caseName}</h1>
           <p className="muted mt-2 text-base">
             Recipient: {service.recipientName} {service.recipientEmail ? `(${service.recipientEmail})` : ""}
@@ -63,10 +79,10 @@ export default function ReportPage({
 
       <section className="panel mt-6 rounded-2xl p-6">
         <div className="flex flex-wrap gap-2">
-          <span className={deliveryStatusClass(service.status)}>{service.status}</span>
-          <span className={paymentStatusClass(service.paymentStatus)}>{service.paymentStatus}</span>
-          <span className="status-pill">{service.channels.join(" + ")}</span>
-          <span className="status-pill">{service.trackingEnabled ? "Tracking On" : "Tracking Off"}</span>
+          <span className={deliveryStatusClass(service.status)}>{formatStatusLabel(service.status)}</span>
+          <span className={paymentStatusClass(service.paymentStatus)}>{formatStatusLabel(service.paymentStatus)}</span>
+          <span className="status-pill">{service.channels.map(formatChannelLabel).join(" + ")}</span>
+          <span className="status-pill">{service.trackingEnabled ? "Tracking Enabled" : "Tracking Disabled"}</span>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -84,7 +100,7 @@ export default function ReportPage({
         </div>
 
         <div className="mt-5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          Report ETA:{" "}
+          Expected Report Time:{" "}
           {new Date(service.reportReadyAt).toLocaleString("en-US", {
             weekday: "short",
             month: "short",
@@ -110,26 +126,26 @@ export default function ReportPage({
 
         {service.trackingEnabled && (
           <div className="mt-5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-xs text-slate-600">
-            Pixel URL: /api/track/pixel?id={service.id}
-            <br />
-            Click URL: {service.shortToken ? `/api/r/${service.shortToken}` : "not generated"}
+            Tracking is active. Email opens and link clicks are logged automatically for this service.
           </div>
         )}
 
         <div className="mt-4 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
           {reportReady
-            ? "Report is ready for download workflow integration."
-            : "Report pending. Logs and affidavit draft are typically assembled in 5-10 minutes."}
+            ? "Your report is ready for download."
+            : "Your report is processing. Logs and affidavit draft are typically assembled in 5-10 minutes."}
         </div>
       </section>
 
       <section className="panel mt-5 rounded-2xl p-6">
-        <h2 className="text-2xl">Event Timeline</h2>
+        <h2 className="text-2xl">Activity Timeline</h2>
         <ul className="mt-4 space-y-3">
           {service.events.map((eventItem) => (
             <li key={eventItem.id} className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold uppercase tracking-wide text-slate-700">{eventItem.type}</span>
+                <span className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+                  {formatEventTypeLabel(eventItem.type)}
+                </span>
                 <span className="text-xs text-slate-500">
                   {new Date(eventItem.timestamp).toLocaleString("en-US", {
                     month: "short",

@@ -45,7 +45,7 @@ export function PaymentPanel({
         if (!response.ok) {
           if (payload?.paymentStatus === "paid") {
             if (!isCancelled) {
-              setMessage(payload?.error || "Payment confirmed, but delivery dispatch needs attention.");
+              setMessage(payload?.error || "Payment confirmed. Delivery is being finalized.");
               router.replace(`/report/${serviceId}`);
               router.refresh();
             }
@@ -115,7 +115,7 @@ export function PaymentPanel({
       <div className="rounded-xl border border-slate-300 bg-white px-4 py-3">
         <p className="text-sm font-semibold text-slate-900">Amount due: {totalLabel}</p>
         <p className="mt-1 text-xs text-slate-600">
-          Secure payment is processed by Stripe. Email dispatch is sent through Resend after successful payment.
+          Secure payment is processed instantly. Delivery begins immediately after successful checkout.
         </p>
       </div>
 
@@ -125,12 +125,12 @@ export function PaymentPanel({
         disabled={actionState === "loading" || confirming}
         className="primary-button disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {actionState === "loading" ? "Starting Checkout..." : "Pay With Stripe"}
+        {actionState === "loading" ? "Starting Checkout..." : "Proceed to Secure Checkout"}
       </button>
 
       {checkoutState === "cancel" && (
         <p className="text-xs font-medium text-amber-700">
-          Checkout was canceled. Your service record is saved and you can complete payment any time.
+          Checkout was canceled. Your matter details were saved, and you can complete payment any time.
         </p>
       )}
 

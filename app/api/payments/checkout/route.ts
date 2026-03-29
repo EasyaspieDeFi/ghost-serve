@@ -24,7 +24,7 @@ export async function POST(request: Request) {
 
     if (service.channels.includes("email") && !isResendConfigured()) {
       return NextResponse.json(
-        { error: "Resend is not configured. Add RESEND_API_KEY and RESEND_FROM_EMAIL before checkout." },
+        { error: "Email delivery is temporarily unavailable. Please contact support." },
         { status: 500 }
       );
     }
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const stripe = getStripeClient();
     if (!stripe) {
       return NextResponse.json(
-        { error: "Stripe is not configured. Add STRIPE_SECRET_KEY in environment variables." },
+        { error: "Payment processing is temporarily unavailable. Please contact support." },
         { status: 500 }
       );
     }

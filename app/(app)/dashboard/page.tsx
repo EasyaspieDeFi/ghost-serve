@@ -16,6 +16,10 @@ function paymentStatusClass(status: string) {
   return "status-pill status-unpaid";
 }
 
+function formatLabel(value: string) {
+  return value.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 export default function DashboardPage() {
   const records = listServices();
 
@@ -36,17 +40,17 @@ export default function DashboardPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Operations Dashboard</p>
-          <h1 className="mt-2 text-4xl">Service Activity</h1>
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Firm Dashboard</p>
+          <h1 className="mt-2 text-4xl">Case Delivery Overview</h1>
           <p className="muted mt-2 max-w-2xl text-base">
-            Review delivery progress, payment status, and report readiness for each service event.
+            Review delivery progress, payment status, and report readiness across your active matters.
           </p>
         </div>
       </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-4">
         <article className="panel rounded-2xl p-5">
-          <p className="text-sm text-slate-600">Total Sends</p>
+          <p className="text-sm text-slate-600">Total Matters</p>
           <p className="mt-1 text-3xl font-bold text-slate-900">{records.length}</p>
         </article>
         <article className="panel rounded-2xl p-5">
@@ -93,7 +97,7 @@ export default function DashboardPage() {
               {records.length === 0 && (
                 <tr>
                   <td className="px-5 py-6 text-slate-600" colSpan={8}>
-                    No services yet. Create your first subpoena to start tracking activity.
+                    No matters yet. Create your first subpoena to begin tracking delivery activity.
                   </td>
                 </tr>
               )}
@@ -106,10 +110,10 @@ export default function DashboardPage() {
                   </td>
                   <td className="px-5 py-4 uppercase text-slate-700">{record.channels.join(" + ")}</td>
                   <td className="px-5 py-4">
-                    <span className={deliveryStatusClass(record.status)}>{record.status}</span>
+                    <span className={deliveryStatusClass(record.status)}>{formatLabel(record.status)}</span>
                   </td>
                   <td className="px-5 py-4">
-                    <span className={paymentStatusClass(record.paymentStatus)}>{record.paymentStatus}</span>
+                    <span className={paymentStatusClass(record.paymentStatus)}>{formatLabel(record.paymentStatus)}</span>
                   </td>
                   <td className="px-5 py-4 font-semibold text-slate-800">{formatUsd(record.pricing.totalCents)}</td>
                   <td className="px-5 py-4 text-slate-600">
@@ -122,7 +126,7 @@ export default function DashboardPage() {
                   </td>
                   <td className="px-5 py-4">
                     <Link href={`/report/${record.id}`} className="font-bold text-[#0f5f8f] hover:text-[#0a4d74]">
-                      Open
+                      View Report
                     </Link>
                   </td>
                 </tr>

@@ -107,10 +107,9 @@ export default function NewSubpoenaPage() {
         }
       />
 
-      <h1 className="text-4xl">New Subpoena Service</h1>
+      <h1 className="text-4xl">Create Electronic Service Notice</h1>
       <p className="muted mt-2 max-w-3xl text-base">
-        Capture service details, set the channels you want, and create a case record ready for Stripe payment,
-        Resend delivery, and report tracking.
+        Enter matter details, choose delivery channels, and continue to secure checkout to send and track delivery.
       </p>
 
       <form onSubmit={onSubmit} className="panel mt-6 space-y-6 rounded-2xl p-6 sm:p-7">
@@ -240,7 +239,7 @@ export default function NewSubpoenaPage() {
 
         <div className="flex flex-wrap gap-3">
           <button disabled={isSubmitting} className="primary-button disabled:cursor-not-allowed disabled:opacity-60">
-            {isSubmitting ? "Creating Service..." : "Create Service Record"}
+            {isSubmitting ? "Saving Matter..." : "Continue to Secure Checkout"}
           </button>
           <button type="button" onClick={() => router.push("/dashboard")} className="secondary-button">
             Cancel

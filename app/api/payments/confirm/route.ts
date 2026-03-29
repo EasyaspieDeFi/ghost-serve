@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const stripe = getStripeClient();
     if (!stripe) {
       return NextResponse.json(
-        { error: "Stripe is not configured. Add STRIPE_SECRET_KEY in environment variables." },
+        { error: "Payment processing is temporarily unavailable. Please contact support." },
         { status: 500 }
       );
     }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       if (!sendResult.ok) {
         return NextResponse.json(
           {
-            error: `Payment confirmed, but email dispatch failed: ${sendResult.error}`,
+            error: "Payment confirmed, but delivery could not be completed. Please contact support.",
             paymentStatus: "paid"
           },
           { status: 502 }

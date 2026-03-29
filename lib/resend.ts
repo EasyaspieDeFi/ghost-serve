@@ -98,7 +98,7 @@ export async function sendServiceEmail(service: ServiceRecord): Promise<{ ok: tr
   const fromEmail = process.env.RESEND_FROM_EMAIL;
 
   if (!apiKey || !fromEmail) {
-    return { ok: false, error: "Resend is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL." };
+    return { ok: false, error: "Email delivery is not configured." };
   }
 
   const response = await fetch("https://api.resend.com/emails", {
