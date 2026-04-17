@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteNavbar } from "@/components/site-navbar";
+import { getOptionalSession } from "@/lib/auth";
 
 const trustBadges = [
   "Built for California litigators",
@@ -24,13 +25,21 @@ const features = [
 ];
 
 export default function HomePage() {
+  const session = getOptionalSession();
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:px-8 lg:px-12">
       <SiteNavbar
         actions={
-          <Link href="/dashboard" className="nav-secondary-button">
-            Dashboard
-          </Link>
+          session ? (
+            <Link href="/dashboard" className="nav-secondary-button">
+              Dashboard
+            </Link>
+          ) : (
+            <Link href="/login" className="nav-secondary-button">
+              Sign In
+            </Link>
+          )
         }
       />
 

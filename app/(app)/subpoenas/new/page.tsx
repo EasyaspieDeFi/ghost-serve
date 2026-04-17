@@ -103,6 +103,11 @@ export default function NewSubpoenaPage() {
             <Link href="/dashboard" className="nav-secondary-button">
               Dashboard
             </Link>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="nav-secondary-button">
+                Log Out
+              </button>
+            </form>
           </>
         }
       />

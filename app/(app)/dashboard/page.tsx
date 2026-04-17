@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listServices } from "@/lib/memory-store";
 import { formatUsd } from "@/lib/pricing";
 import { SiteNavbar } from "@/components/site-navbar";
+import { requireSession } from "@/lib/auth";
 
 function deliveryStatusClass(status: string) {
   if (status === "opened") return "status-pill status-opened";
@@ -21,7 +22,8 @@ function formatLabel(value: string) {
 }
 
 export default function DashboardPage() {
-  const records = listServices();
+  const session = requireSession();
+  const records = listServices(session.email);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-8 lg:px-12">
@@ -34,6 +36,11 @@ export default function DashboardPage() {
             <Link href="/subpoenas/new" className="nav-primary-button">
               New Subpoena
             </Link>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="nav-secondary-button">
+                Log Out
+              </button>
+            </form>
           </>
         }
       />

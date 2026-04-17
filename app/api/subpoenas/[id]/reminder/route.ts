@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getService, registerReminder } from "@/lib/memory-store";
 
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  const service = getService(params.id);
+export async function POST(request: Request, { params }: { params: { id: string } }) {
+  const session = getSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const service = getService(params.id, session.email);
 
   if (!service) {
     return NextResponse.json({ error: "Service record not found." }, { status: 404 });

@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getService, setCheckoutSession } from "@/lib/memory-store";
 import { isResendConfigured } from "@/lib/resend";
 import { appBaseUrl, getStripeClient } from "@/lib/stripe";
 
 export async function POST(request: Request) {
+  const session = getSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const payload = (await request.json()) as { serviceId?: string };
     const serviceId = payload?.serviceId;
@@ -13,7 +19,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing serviceId." }, { status: 400 });
     }
 
-    const service = getService(serviceId);
+    const service = getService(serviceId, session.email);
     if (!service) {
       return NextResponse.json({ error: "Service not found." }, { status: 404 });
     }
@@ -82,7 +88,7 @@ export async function POST(request: Request) {
 
     const baseUrl = appBaseUrl();
 
-    const session = await stripe.checkout.sessions.create({
+    const checkoutSession = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: lineItems,
       success_url: `${baseUrl}/report/${service.id}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -93,13 +99,13 @@ export async function POST(request: Request) {
       customer_email: service.attorneyEmail
     });
 
-    if (!session.url) {
+    if (!checkoutSession.url) {
       return NextResponse.json({ error: "Stripe did not return a checkout URL." }, { status: 500 });
     }
 
-    setCheckoutSession(service.id, session.id);
+    setCheckoutSession(service.id, checkoutSession.id);
 
-    return NextResponse.json({ url: session.url, sessionId: session.id });
+    return NextResponse.json({ url: checkoutSession.url, sessionId: checkoutSession.id });
   } catch {
     return NextResponse.json({ error: "Unable to create Stripe checkout session." }, { status: 500 });
   }

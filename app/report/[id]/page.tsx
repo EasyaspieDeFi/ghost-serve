@@ -5,6 +5,7 @@ import { ReminderButton } from "@/components/reminder-button";
 import { SiteNavbar } from "@/components/site-navbar";
 import { getService } from "@/lib/memory-store";
 import { formatUsd } from "@/lib/pricing";
+import { requireSession } from "@/lib/auth";
 
 function deliveryStatusClass(status: string) {
   if (status === "opened") return "status-pill status-opened";
@@ -42,7 +43,8 @@ export default function ReportPage({
   params: { id: string };
   searchParams?: { checkout?: string | string[]; session_id?: string | string[] };
 }) {
-  const service = getService(params.id);
+  const session = requireSession();
+  const service = getService(params.id, session.email);
 
   if (!service) {
     notFound();
@@ -63,6 +65,11 @@ export default function ReportPage({
             <Link href="/dashboard" className="nav-secondary-button">
               Dashboard
             </Link>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="nav-secondary-button">
+                Log Out
+              </button>
+            </form>
           </>
         }
       />

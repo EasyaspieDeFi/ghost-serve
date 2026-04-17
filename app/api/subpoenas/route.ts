@@ -1,12 +1,23 @@
 import { NextResponse } from "next/server";
 import { createService, listServices } from "@/lib/memory-store";
+import { getSessionFromRequest } from "@/lib/auth";
 import { createServiceSchema } from "@/lib/validation";
 
-export async function GET() {
-  return NextResponse.json({ services: listServices() });
+export async function GET(request: Request) {
+  const session = getSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  return NextResponse.json({ services: listServices(session.email) });
 }
 
 export async function POST(request: Request) {
+  const session = getSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const input = await request.json();
     const result = createServiceSchema.safeParse(input);
@@ -18,7 +29,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const service = createService(result.data);
+    const service = createService(result.data, session.email);
 
     return NextResponse.json(
       {

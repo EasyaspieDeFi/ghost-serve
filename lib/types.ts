@@ -27,6 +27,7 @@ export interface ServiceEvent {
 
 export interface ServiceRecord {
   id: string;
+  ownerEmail: string;
   attorneyEmail: string;
   caseName: string;
   subjectLine: string;

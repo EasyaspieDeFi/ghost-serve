@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { getSessionFromRequest } from "@/lib/auth";
 import { getService, markServiceDispatched, markServicePaid } from "@/lib/memory-store";
 import { sendServiceEmail } from "@/lib/resend";
 import { getStripeClient } from "@/lib/stripe";
 
 export async function POST(request: Request) {
+  const sessionOwner = getSessionFromRequest(request);
+  if (!sessionOwner) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const payload = (await request.json()) as { serviceId?: string; sessionId?: string };
     const serviceId = payload?.serviceId;
@@ -13,9 +19,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing serviceId or sessionId." }, { status: 400 });
     }
 
-    const service = getService(serviceId);
+    const service = getService(serviceId, sessionOwner.email);
     if (!service) {
       return NextResponse.json({ error: "Service not found." }, { status: 404 });
+    }
+
+    const alreadyDispatched = service.events.some(
+      (item) => item.type === "sent" || item.type === "delivered"
+    );
+
+    if (service.paymentStatus === "paid" && alreadyDispatched) {
+      return NextResponse.json({ ok: true, paymentStatus: "paid" });
     }
 
     const stripe = getStripeClient();

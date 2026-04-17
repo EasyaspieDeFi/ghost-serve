@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# local app data
+/data
