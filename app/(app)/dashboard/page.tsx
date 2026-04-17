@@ -28,10 +28,10 @@ export default function DashboardPage() {
       <SiteNavbar
         actions={
           <>
-            <Link href="/" className="secondary-button">
+            <Link href="/" className="nav-secondary-button">
               Home
             </Link>
-            <Link href="/subpoenas/new" className="primary-button">
+            <Link href="/subpoenas/new" className="nav-primary-button">
               New Subpoena
             </Link>
           </>

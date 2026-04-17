@@ -28,14 +28,9 @@ export default function HomePage() {
     <main className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:px-8 lg:px-12">
       <SiteNavbar
         actions={
-          <>
-            <Link href="/dashboard" className="secondary-button">
-              Dashboard
-            </Link>
-            <Link href="/subpoenas/new" className="primary-button">
-              Start Free Trial
-            </Link>
-          </>
+          <Link href="/dashboard" className="nav-secondary-button">
+            Dashboard
+          </Link>
         }
       />
 

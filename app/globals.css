@@ -77,12 +77,14 @@ a {
   font-weight: 700;
   letter-spacing: 0.01em;
   padding: 0.62rem 1.2rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
 }
 
 .primary-button:hover {
   background: var(--accent-strong);
   border-color: var(--accent-strong);
+  box-shadow: 0 4px 12px rgba(15, 95, 143, 0.28);
 }
 
 .secondary-button {
@@ -94,13 +96,59 @@ a {
   background: #ffffff;
   color: #0f172a;
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.62rem 1.2rem;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
 }
 
 .secondary-button:hover {
-  background: #f8fafc;
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Compact nav button variants — sized for the sticky header on all viewports */
+.nav-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.36rem 0.82rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-secondary-button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.nav-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  padding: 0.36rem 0.82rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-primary-button:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  box-shadow: 0 2px 10px rgba(15, 95, 143, 0.32);
 }
 
 .badge {

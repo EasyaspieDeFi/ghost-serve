@@ -97,10 +97,10 @@ export default function NewSubpoenaPage() {
       <SiteNavbar
         actions={
           <>
-            <Link href="/" className="secondary-button">
+            <Link href="/" className="nav-secondary-button">
               Home
             </Link>
-            <Link href="/dashboard" className="secondary-button">
+            <Link href="/dashboard" className="nav-secondary-button">
               Dashboard
             </Link>
           </>
